@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Уникализатор картинок</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <h1>Уникализатор картинок</h1>
+
+        <div class="upload-area" id="uploadArea">
+            <div class="upload-icon">📁</div>
+            <h3>Перетащите изображения сюда или нажмите для выбора</h3>
+            <p style="color: #666; margin-top: 10px;">Поддерживаются форматы: JPG, PNG, WebP</p>
+            <input type="file" id="fileInput" multiple accept="image/*">
+        </div>
+
+        <div class="batch-settings">
+            <h3>⚙️ Настройки параллельной обработки</h3>
+            <div class="settings-grid">
+                <div class="setting-item">
+                    <label>
+                        Количество уникальных копий: <span class="range-value" id="uniqueCountValue">3</span>
+                    </label>
+                    <input type="range" id="uniqueCount" min="1" max="20" value="3">
+                </div>
+                <div class="setting-item">
+                    <label>
+                        Параллельная обработка: <span class="range-value" id="batchSizeValue">4</span> изображений
+                    </label>
+                    <input type="range" id="batchSize" min="1" max="10" value="4">
+                    <p style="font-size: 11px; color: #666; margin-top: 5px;">
+                        Больше = быстрее, но требует больше памяти
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div class="options-grid">
+            <div class="option-card">
+                <label class="checkbox-label">
+                    <input type="checkbox" id="horizontalMirror">
+                    Отразить зеркально по горизонтали
+                </label>
+            </div>
+
+            <div class="option-card">
+                <label class="checkbox-label">
+                    <input type="checkbox" id="randomizeAll">
+                    🎲 Режим максимальной рандомизации
+                </label>
+                <p style="font-size: 12px; color: #666; margin-top: 10px;">
+                    Каждая копия получит случайные параметры в заданных диапазонах
+                </p>
+            </div>
+
+            <div class="option-card">
+                <label class="checkbox-label">
+                    Изменить качество
+                </label>
+                <div class="radio-group">
+                    <label class="radio-label">
+                        <input type="radio" name="quality" value="100" checked>
+                        Не изменять
+                    </label>
+                    <label class="radio-label">
+                        <input type="radio" name="quality" value="90-99">
+                        90-99%
+                    </label>
+                    <label class="radio-label">
+                        <input type="radio" name="quality" value="80-89">
+                        80-89%
+                    </label>
+                    <label class="radio-label">
+                        <input type="radio" name="quality" value="70-79">
+                        70-79%
+                    </label>
+                </div>
+            </div>
+
+            <div class="option-card" id="blurCard">
+                <label class="checkbox-label">
+                    <input type="checkbox" id="enableBlur">
+                    Размытие изображения
+                </label>
+                <div class="param-group" style="display: none;" id="blurParams">
+                    <label>
+                        Диапазон интенсивности: <span class="range-value" id="blurMinValue">1</span> - <span class="range-value" id="blurMaxValue">10</span>
+                    </label>
+                    <div class="param-row">
+                        <div>
+                            <label style="font-size: 12px;">Минимум:</label>
+                            <input type="range" id="blurMin" min="1" max="20" value="1">
+                        </div>
+                        <div>
+                            <label style="font-size: 12px;">Максимум:</label>
+                            <input type="range" id="blurMax" min="1" max="20" value="10">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="option-card" id="noiseCard">
+                <label class="checkbox-label">
+                    <input type="checkbox" id="enableNoise">
+                    Добавить шум
+                </label>
+                <div class="param-group" style="display: none;" id="noiseParams">
+                    <label>
+                        Диапазон интенсивности: <span class="range-value" id="noiseMinValue">10</span> - <span class="range-value" id="noiseMaxValue">50</span>
+                    </label>
+                    <div class="param-row">
+                        <div>
+                            <label style="font-size: 12px;">Минимум:</label>
+                            <input type="range" id="noiseMin" min="1" max="100" value="10">
+                        </div>
+                        <div>
+                            <label style="font-size: 12px;">Максимум:</label>
+                            <input type="range" id="noiseMax" min="1" max="100" value="50">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="option-card" id="brightnessCard">
+                <label class="checkbox-label">
+                    <input type="checkbox" id="enableBrightness">
+                    Изменить яркость/контраст
+                </label>
+                <div class="param-group" style="display: none;" id="brightnessParams">
+                    <label>Диапазон яркости: <span class="range-value" id="brightnessMinValue">-20</span> - <span class="range-value" id="brightnessMaxValue">20</span></label>
+                    <div class="param-row">
+                        <div>
+                            <label style="font-size: 12px;">Мин. яркость:</label>
+                            <input type="range" id="brightnessMin" min="-50" max="50" value="-20">
+                        </div>
+                        <div>
+                            <label style="font-size: 12px;">Макс. яркость:</label>
+                            <input type="range" id="brightnessMax" min="-50" max="50" value="20">
+                        </div>
+                    </div>
+                    <label style="margin-top: 15px;">Диапазон контраста: <span class="range-value" id="contrastMinValue">-20</span> - <span class="range-value" id="contrastMaxValue">20</span></label>
+                    <div class="param-row">
+                        <div>
+                            <label style="font-size: 12px;">Мин. контраст:</label>
+                            <input type="range" id="contrastMin" min="-50" max="50" value="-20">
+                        </div>
+                        <div>
+                            <label style="font-size: 12px;">Макс. контраст:</label>
+                            <input type="range" id="contrastMax" min="-50" max="50" value="20">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="option-card" id="rotateCard">
+                <label class="checkbox-label">
+                    <input type="checkbox" id="enableRotate">
+                    Небольшой поворот
+                </label>
+                <div class="param-group" style="display: none;" id="rotateParams">
+                    <label>
+                        Диапазон угла: <span class="range-value" id="rotateMinValue">-5</span>° - <span class="range-value" id="rotateMaxValue">5</span>°
+                    </label>
+                    <div class="param-row">
+                        <div>
+                            <label style="font-size: 12px;">Минимум:</label>
+                            <input type="range" id="rotateMin" min="-10" max="10" value="-5" step="0.5">
+                        </div>
+                        <div>
+                            <label style="font-size: 12px;">Максимум:</label>
+                            <input type="range" id="rotateMax" min="-10" max="10" value="5" step="0.5">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="option-card" id="borderCard">
+                <label class="checkbox-label">
+                    <input type="checkbox" id="enableBorder">
+                    Рамка вокруг изображения
+                </label>
+                <div class="param-group" style="display: none;" id="borderParams">
+                    <label>
+                        Диапазон ширины рамки: <span class="range-value" id="borderMinValue">5</span> - <span class="range-value" id="borderMaxValue">20</span>px
+                    </label>
+                    <div class="param-row">
+                        <div>
+                            <label style="font-size: 12px;">Минимум:</label>
+                            <input type="range" id="borderMin" min="1" max="50" value="5">
+                        </div>
+                        <div>
+                            <label style="font-size: 12px;">Максимум:</label>
+                            <input type="range" id="borderMax" min="1" max="50" value="20">
+                        </div>
+                    </div>
+                    <div style="margin-top: 15px;">
+                        <label>Цвет рамки:</label>
+                        <select id="borderColor" style="margin-top: 5px;">
+                            <option value="#000000">Чёрный</option>
+                            <option value="#FFFFFF">Белый</option>
+                            <option value="#FF0000">Красный</option>
+                            <option value="#00FF00">Зелёный</option>
+                            <option value="#0000FF">Синий</option>
+                            <option value="#FFD700">Золотой</option>
+                            <option value="#C0C0C0">Серебряный</option>
+                            <option value="#8B4513">Коричневый</option>
+                            <option value="#FF69B4">Розовый</option>
+                            <option value="#4B0082">Индиго</option>
+                            <option value="random">🎲 Случайный цвет</option>
+                        </select>
+                    </div>
+                    <div style="margin-top: 15px;">
+                        <label>Или выберите свой цвет:</label>
+                        <input type="color" id="borderColorCustom" value="#000000" style="width: 100%; height: 40px; cursor: pointer;">
+                    </div>
+                </div>
+            </div>
+
+            <div class="option-card" id="cropCard">
+                <label class="checkbox-label">
+                    <input type="checkbox" id="enableCrop">
+                    Случайная обрезка краёв
+                </label>
+                <div class="param-group" style="display: none;" id="cropParams">
+                    <label>
+                        Диапазон обрезки: <span class="range-value" id="cropMinValue">1</span> - <span class="range-value" id="cropMaxValue">8</span>%
+                    </label>
+                    <div class="param-row">
+                        <div>
+                            <label style="font-size: 12px;">Минимум:</label>
+                            <input type="range" id="cropMin" min="0" max="15" value="1">
+                        </div>
+                        <div>
+                            <label style="font-size: 12px;">Максимум:</label>
+                            <input type="range" id="cropMax" min="0" max="15" value="8">
+                        </div>
+                    </div>
+                    <p style="font-size: 12px; color: #666; margin-top: 10px;">
+                        С каждой стороны будет обрезано случайное количество пикселей
+                    </p>
+                </div>
+            </div>
+
+            <div class="option-card" id="metadataCard">
+                <label class="checkbox-label">
+                    <input type="checkbox" id="enableMetadata" checked>
+                     Изменение метаданных (невидимое для глаз)
+                </label>
+                <div class="param-group" style="display: block;" id="metadataParams">
+                    <p style="font-size: 12px; color: #666;">
+                        Каждое изображение получит уникальные невидимые изменения на уровне пикселей (±1-3 единицы RGB). Это делает файлы уникальными, но визуально неотличимыми от оригинала.
+                    </p>
+                    <div style="margin-top: 10px;">
+                        <label>
+                            Интенсивность изменений: <span class="range-value" id="metadataIntensityValue">2</span>
+                        </label>
+                        <input type="range" id="metadataIntensity" min="1" max="5" value="2">
+                    </div>
+                </div>
+            </div>
+
+            <div class="option-card" id="hueCard">
+                <label class="checkbox-label">
+                    <input type="checkbox" id="enableHue">
+                     Сдвиг оттенка (незаметное изменение цветовой гаммы)
+                </label>
+                <div class="param-group" style="display: none;" id="hueParams">
+                    <label>
+                        Диапазон сдвига: <span class="range-value" id="hueMinValue">-10</span>° - <span class="range-value" id="hueMaxValue">10</span>°
+                    </label>
+                    <div class="param-row">
+                        <div>
+                            <label style="font-size: 12px;">Минимум:</label>
+                            <input type="range" id="hueMin" min="-30" max="30" value="-10">
+                        </div>
+                        <div>
+                            <label style="font-size: 12px;">Максимум:</label>
+                            <input type="range" id="hueMax" min="-30" max="30" value="10">
+                        </div>
+                    </div>
+                    <p style="font-size: 12px; color: #666; margin-top: 10px;">
+                        Легкий сдвиг цветовой температуры (теплее/холоднее)
+                    </p>
+                </div>
+            </div>
+
+            <div class="option-card" id="saturationCard">
+                <label class="checkbox-label">
+                    <input type="checkbox" id="enableSaturation">
+                     Изменение насыщенности
+                </label>
+                <div class="param-group" style="display: none;" id="saturationParams">
+                    <label>
+                        Диапазон: <span class="range-value" id="saturationMinValue">-15</span>% - <span class="range-value" id="saturationMaxValue">15</span>%
+                    </label>
+                    <div class="param-row">
+                        <div>
+                            <label style="font-size: 12px;">Минимум:</label>
+                            <input type="range" id="saturationMin" min="-30" max="30" value="-15">
+                        </div>
+                        <div>
+                            <label style="font-size: 12px;">Максимум:</label>
+                            <input type="range" id="saturationMax" min="-30" max="30" value="15">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="option-card" id="vignettCard">
+                <label class="checkbox-label">
+                    <input type="checkbox" id="enableVignette">
+                     Легкое виньетирование
+                </label>
+                <div class="param-group" style="display: none;" id="vignetteParams">
+                    <label>
+                        Интенсивность: <span class="range-value" id="vignetteIntensityValue">0.3</span>
+                    </label>
+                    <input type="range" id="vignetteIntensity" min="0.1" max="0.8" step="0.1" value="0.3">
+                    <p style="font-size: 12px; color: #666; margin-top: 10px;">
+                        Затемнение по краям изображения
+                    </p>
+                </div>
+            </div>
+
+            <div class="option-card" id="sharpenCard">
+                <label class="checkbox-label">
+                    <input type="checkbox" id="enableSharpen">
+                     Лёгкое увеличение резкости
+                </label>
+                <div class="param-group" style="display: none;" id="sharpenParams">
+                    <label>
+                        Интенсивность: <span class="range-value" id="sharpenIntensityValue">0.5</span>
+                    </label>
+                    <input type="range" id="sharpenIntensity" min="0.1" max="2" step="0.1" value="0.5">
+                </div>
+            </div>
+
+            <div class="option-card" id="pixelShiftCard">
+                <label class="checkbox-label">
+                    <input type="checkbox" id="enablePixelShift">
+                     Микросдвиг пикселей (невидимый)
+                </label>
+                <div class="param-group" style="display: none;" id="pixelShiftParams">
+                    <label>
+                        Максимальный сдвиг: <span class="range-value" id="pixelShiftValue">2</span>px
+                    </label>
+                    <input type="range" id="pixelShift" min="1" max="5" value="2">
+                    <p style="font-size: 12px; color: #666; margin-top: 10px;">
+                        Случайный сдвиг отдельных пикселей на микроуровне
+                    </p>
+                </div>
+            </div>
+
+            <div class="option-card" id="lsbCard">
+                <label class="checkbox-label">
+                    <input type="checkbox" id="enableLsb">
+                     Стеганография LSB (внедрение шума)
+                </label>
+                <div class="param-group" style="display: none;" id="lsbParams">
+                    <p style="font-size: 12px; color: #666;">
+                        Внедряет слабый псевдослучайный шум в младшие биты пикселей. Усиливает криптографическую уникальность.
+                    </p>
+                </div>
+            </div>
+
+            <div class="option-card" id="geomCard">
+                <label class="checkbox-label">
+                    <input type="checkbox" id="enableGeom">
+                     Незаметные геометрические искажения
+                </label>
+                <div class="param-group" style="display: none;" id="geomParams">
+                     <p style="font-size: 12px; color: #666;">
+                        Применяет микро-повороты и сдвиги. Эффективно изменяет перцептивные хэши.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Advanced perceptual pipeline -->
+            <div class="option-card" id="advancedMaskCard">
+                <label class="checkbox-label">
+                    <input type="checkbox" id="enablePerceptualMask">
+                     Перцептуальная маска (менее заметные правки)
+                </label>
+                <div class="param-group" style="display: none;" id="advancedMaskParams">
+                    <p style="font-size: 12px; color: #666;">Изменения будут сильнее в текстурных областях и слабее на ровных.</p>
+                </div>
+            </div>
+
+            <div class="option-card" id="blueNoiseCard">
+                <label class="checkbox-label">
+                    <input type="checkbox" id="enableBlueNoise">
+                     Blue-noise маска выборки
+                </label>
+                <div class="param-group" style="display: none;" id="blueNoiseParams">
+                    <label>
+                        Плотность выборки: <span class="range-value" id="blueNoiseDensityValue">0.4</span>
+                    </label>
+                    <input type="range" id="blueNoiseDensity" min="0.1" max="0.8" step="0.05" value="0.4">
+                </div>
+            </div>
+
+            <div class="option-card" id="sensorNoiseCard">
+                <label class="checkbox-label">
+                    <input type="checkbox" id="enableSensorNoise">
+                     Сенсорный шум (Poisson-Gaussian)
+                </label>
+                <div class="param-group" style="display: none;" id="sensorNoiseParams">
+                    <div class="param-row">
+                        <div>
+                            <label style="font-size: 12px;">a (по сигналу): <span class="range-value" id="sensorAValue">0.0005</span></label>
+                            <input type="range" id="sensorA" min="0.0001" max="0.002" step="0.0001" value="0.0005">
+                        </div>
+                        <div>
+                            <label style="font-size: 12px;">b (пост.): <span class="range-value" id="sensorBValue">0.6</span></label>
+                            <input type="range" id="sensorB" min="0.1" max="1.0" step="0.1" value="0.6">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="option-card" id="microWarpCard">
+                <label class="checkbox-label">
+                    <input type="checkbox" id="enableMicroWarp">
+                     Микро‑деформации (субпиксельные)
+                </label>
+                <div class="param-group" style="display: none;" id="microWarpParams">
+                    <label>Макс. смещение: <span class="range-value" id="microWarpShiftValue">0.25</span> px</label>
+                    <input type="range" id="microWarpShift" min="0.1" max="0.6" step="0.05" value="0.25">
+                </div>
+            </div>
+
+            <div class="option-card" id="chromaShiftCard">
+                <label class="checkbox-label">
+                    <input type="checkbox" id="enableChromaShift">
+                     Субпиксельный хромосдвиг (Cb/Cr)
+                </label>
+                <div class="param-group" style="display: none;" id="chromaShiftParams">
+                    <label>Макс. смещение каналов: <span class="range-value" id="chromaShiftValue">0.3</span> px</label>
+                    <input type="range" id="chromaShift" min="0.1" max="0.6" step="0.05" value="0.3">
+                </div>
+            </div>
+
+            <div class="option-card" id="dctCard">
+                <label class="checkbox-label">
+                    <input type="checkbox" id="enableDct">
+                     Частотные правки DCT (8×8, Y‑канал)
+                </label>
+                <div class="param-group" style="display: none;" id="dctParams">
+                    <label>Сила правок: <span class="range-value" id="dctStrengthValue">0.6</span></label>
+                    <input type="range" id="dctStrength" min="0.2" max="1.2" step="0.05" value="0.6">
+                </div>
+            </div>
+
+            <div class="option-card" id="wavCard">
+                <label class="checkbox-label">
+                    <input type="checkbox" id="enableWavelet">
+                     Волновые правки (Haar, средне/высокие частоты)
+                </label>
+                <div class="param-group" style="display: none;" id="wavParams">
+                    <label>Сила правок: <span class="range-value" id="wavStrengthValue">0.4</span></label>
+                    <input type="range" id="wavStrength" min="0.1" max="1.0" step="0.05" value="0.4">
+                </div>
+            </div>
+
+            <div class="option-card" id="crfCard">
+                <label class="checkbox-label">
+                    <input type="checkbox" id="enableCRF">
+                     Камерная кривая (CRF) — лёгкий джиттер
+                </label>
+                <div class="param-group" style="display: none;" id="crfParams">
+                    <label>Амплитуда гаммы: <span class="range-value" id="crfGammaValue">0.06</span></label>
+                    <input type="range" id="crfGamma" min="0.02" max="0.15" step="0.01" value="0.06">
+                </div>
+            </div>
+
+            <div class="option-card" id="codecCard">
+                <label class="checkbox-label">
+                    <input type="checkbox" id="enableCodecRandom">
+                     Рандомизация кодека/качества (JPEG/WebP/PNG)
+                </label>
+                <div class="param-group" style="display: none;" id="codecParams">
+                    <div class="param-row">
+                        <div>
+                            <label style="font-size: 12px;">JPEG качество: <span class="range-value" id="jpegQValue">0.92</span></label>
+                            <input type="range" id="jpegQ" min="0.7" max="0.98" step="0.01" value="0.92">
+                        </div>
+                        <div>
+                            <label style="font-size: 12px;">WebP качество: <span class="range-value" id="webpQValue">0.9</span></label>
+                            <input type="range" id="webpQ" min="0.6" max="0.98" step="0.01" value="0.9">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="option-card" id="metricsCard">
+                <label class="checkbox-label">
+                    <input type="checkbox" id="enableMetrics">
+                     Отображать метрики качества (SSIM, PSNR, aHash)
+                </label>
+            </div>
+
+            <div class="option-card" id="qualityCard">
+                <label class="checkbox-label">
+                    <input type="checkbox" id="enableAutoTune">
+                     Авто‑подстройка под цели качества
+                </label>
+                <div class="param-group" style="display: none;" id="qualityParams">
+                    <div class="param-row">
+                        <div>
+                            <label style="font-size: 12px;">Мин. SSIM: <span class="range-value" id="ssimMinValue">0.985</span></label>
+                            <input type="range" id="ssimMin" min="0.95" max="0.999" step="0.001" value="0.985">
+                        </div>
+                        <div>
+                            <label style="font-size: 12px;">Мин. PSNR (dB): <span class="range-value" id="psnrMinValue">38</span></label>
+                            <input type="range" id="psnrMin" min="30" max="50" step="1" value="38">
+                        </div>
+                    </div>
+                    <div class="param-row">
+                        <div>
+                            <label style="font-size: 12px;">Мин. aHash dist: <span class="range-value" id="ahashMinValue">18</span></label>
+                            <input type="range" id="ahashMin" min="5" max="40" step="1" value="18">
+                        </div>
+                        <div>
+                            <label style="font-size: 12px;">Макс. ΔE00: <span class="range-value" id="deltaEMaxValue">1.8</span></label>
+                            <input type="range" id="deltaEMax" min="0.8" max="3.0" step="0.1" value="1.8">
+                        </div>
+                        <div>
+                            <label style="font-size: 12px;">Макс. итераций: <span class="range-value" id="tuneIterValue">2</span></label>
+                            <input type="range" id="tuneIter" min="1" max="4" step="1" value="2">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="option-card" id="pnCard">
+                <label class="checkbox-label">
+                    <input type="checkbox" id="enablePN">
+                     Анти‑коллюзионный PN‑отпечаток (DCT mid‑band)
+                </label>
+                <div class="param-group" style="display: none;" id="pnParams">
+                    <label>Сила: <span class="range-value" id="pnStrengthValue">0.35</span></label>
+                    <input type="range" id="pnStrength" min="0.1" max="1.0" step="0.05" value="0.35">
+                </div>
+            </div>
+
+            <div class="option-card" id="hotcoldCard">
+                <label class="checkbox-label">
+                    <input type="checkbox" id="enableHotCold">
+                     Редкие горячие/холодные пиксели (сенсорный паттерн)
+                </label>
+                <div class="param-group" style="display: none;" id="hotcoldParams">
+                    <div class="param-row">
+                        <div>
+                            <label style="font-size: 12px;">Доля пикселей: <span class="range-value" id="hotcoldRatioValue">0.002</span></label>
+                            <input type="range" id="hotcoldRatio" min="0.0005" max="0.01" step="0.0005" value="0.002">
+                        </div>
+                        <div>
+                            <label style="font-size: 12px;">Амплитуда: <span class="range-value" id="hotcoldAmpValue">18</span></label>
+                            <input type="range" id="hotcoldAmp" min="5" max="40" step="1" value="18">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <button class="btn" id="processBtn" disabled>Уникализировать изображения</button>
+
+        <div class="progress-container" id="progressContainer">
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill"></div>
+                <div class="progress-text" id="progressText">0%</div>
+            </div>
+            <div class="stats">
+                <div class="stat-item">
+                    <div class="stat-value" id="processedCount">0</div>
+                    <div class="stat-label">Обработано</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value" id="totalCount">0</div>
+                    <div class="stat-label">Всего</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value" id="speedCount">0</div>
+                    <div class="stat-label">Скорость (шт/сек)</div>
+                </div>
+            </div>
+        </div>
+
+        <button class="btn download-btn" id="downloadBtn">Скачать все изображения (ZIP)</button>
+
+        <div class="preview-area" id="previewArea">
+            <h3>Результат:</h3>
+            <div class="preview-grid" id="previewGrid"></div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/piexif-js/1.0.6/piexif.min.js"></script>
+    <script src="hash.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
